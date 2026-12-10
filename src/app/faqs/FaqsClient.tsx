@@ -18,7 +18,7 @@ const CATEGORY_ORDER = [
     'Document Requirements & Format',
 ]
 
-function groupFaqs(faqs: FAQ[], selectedCategory?: string) {
+function groupFaqs(faqs: FAQ[], categoryOrder: string[], selectedCategory?: string) {
     const grouped: Record<string, FAQ[]> = {}
 
     if (selectedCategory) {
@@ -26,13 +26,16 @@ function groupFaqs(faqs: FAQ[], selectedCategory?: string) {
         return grouped
     }
 
-    for (const cat of CATEGORY_ORDER) {
+    // Categories from the admin first (in admin order), then any category still used by FAQs
+    const order = [...categoryOrder]
+    for (const f of faqs) {
+        if (!order.includes(f.category)) order.push(f.category)
+    }
+
+    for (const cat of order) {
         const items = faqs.filter((f) => f.category === cat)
         if (items.length > 0) grouped[cat] = items
     }
-
-    const others = faqs.filter((f) => !CATEGORY_ORDER.includes(f.category))
-    if (others.length > 0) grouped['Other'] = others
 
     return grouped
 }
@@ -54,7 +57,7 @@ function FAQItem({
                 aria-expanded={isOpen}
                 onClick={onToggle}
             >
-                <div className="faq-question-text">{faq.question}</div>
+                <div className="faq-question-text" dangerouslySetInnerHTML={{ __html: faq.question }} />
                 <span className={`faq-chevron ${isOpen ? 'open' : ''}`}>
                     <i className="fas fa-chevron-down"></i>
                 </span>
@@ -117,14 +120,22 @@ export default function FaqsClient() {
     const selectedCategory = searchParams.get('category') || undefined
 
     const [faqs, setFaqs] = useState<FAQ[]>([])
+    const [categoryOrder, setCategoryOrder] = useState<string[]>(CATEGORY_ORDER)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
     useEffect(() => {
-        fetch('/api/faqs')
+        const categoriesRequest = fetch('/api/categories')
             .then((r) => r.json())
-            .then((data) => {
+            .then((data: { name: string }[]) =>
+                Array.isArray(data) && data.length > 0 ? data.map((c) => c.name) : CATEGORY_ORDER
+            )
+            .catch(() => CATEGORY_ORDER)
+
+        Promise.all([fetch('/api/faqs').then((r) => r.json()), categoriesRequest])
+            .then(([data, order]) => {
                 setFaqs(data)
+                setCategoryOrder(order)
                 setLoading(false)
             })
             .catch(() => {
@@ -133,7 +144,7 @@ export default function FaqsClient() {
             })
     }, [])
 
-    const grouped = groupFaqs(faqs, selectedCategory)
+    const grouped = groupFaqs(faqs, categoryOrder, selectedCategory)
     const pageTitle = selectedCategory
         ? `ACCA FAQs - ${selectedCategory}`
         : 'ACCA Frequently Asked Questions'
