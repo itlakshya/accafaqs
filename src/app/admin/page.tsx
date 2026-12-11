@@ -14,7 +14,7 @@ export default async function AdminPanelPage() {
     const token = cookieStore.get('admin_token')?.value
 
     if (!token || !verifyToken(token)) {
-        redirect('/faq-admin/login')
+        redirect('/admin/login')
     }
 
     return <AdminPanelClient />

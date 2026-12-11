@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
             const data = await res.json()
 
             if (res.ok) {
-                router.push('/faq-admin')
+                router.push('/admin')
                 router.refresh()
             } else {
                 setError(data.error || 'Login failed. Please try again.')
