@@ -895,7 +895,7 @@ export default function AdminPanelClient() {
     async function handleLogout() {
         setLoggingOut(true)
         await fetch('/api/auth/logout', { method: 'POST' })
-        router.push('/faq-admin/login')
+        router.push('/admin/login')
         router.refresh()
     }
 

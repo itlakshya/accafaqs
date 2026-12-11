@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/auth'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
+import { saveUpload } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,14 +25,9 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Image must be 5 MB or smaller' }, { status: 400 })
         }
 
-        const buffer = Buffer.from(await file.arrayBuffer())
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads')
-        await mkdir(uploadDir, { recursive: true })
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-        const filename = `${Date.now()}-${safeName}`
-        await writeFile(path.join(uploadDir, filename), buffer)
+        const url = await saveUpload(file)
 
-        return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 })
+        return NextResponse.json({ url }, { status: 201 })
     } catch (error) {
         console.error('Error uploading image:', error)
         return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 })

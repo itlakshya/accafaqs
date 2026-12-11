@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
+import { saveUpload } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,13 +37,7 @@ export async function POST(request: NextRequest) {
         let imageUrl: string | null = null
 
         if (imageFile && imageFile.size > 0) {
-            const bytes = await imageFile.arrayBuffer()
-            const buffer = Buffer.from(bytes)
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads')
-            await mkdir(uploadDir, { recursive: true })
-            const filename = `${Date.now()}-${imageFile.name.replace(/\s/g, '_')}`
-            await writeFile(path.join(uploadDir, filename), buffer)
-            imageUrl = `/uploads/${filename}`
+            imageUrl = await saveUpload(imageFile)
         }
 
         const faq = await prisma.fAQ.create({

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/auth'
-import { writeFile, mkdir, unlink } from 'fs/promises'
-import path from 'path'
+import { saveUpload, removeUpload } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,10 +33,7 @@ export async function PUT(
 
         // Delete existing image if requested
         if (deleteImage && existingFaq.imageUrl) {
-            try {
-                const filePath = path.join(process.cwd(), 'public', existingFaq.imageUrl)
-                await unlink(filePath)
-            } catch { }
+            await removeUpload(existingFaq.imageUrl)
             imageUrl = null
         }
 
@@ -45,18 +41,9 @@ export async function PUT(
         if (imageFile && imageFile.size > 0) {
             // Delete old image first
             if (existingFaq.imageUrl) {
-                try {
-                    const filePath = path.join(process.cwd(), 'public', existingFaq.imageUrl)
-                    await unlink(filePath)
-                } catch { }
+                await removeUpload(existingFaq.imageUrl)
             }
-            const bytes = await imageFile.arrayBuffer()
-            const buffer = Buffer.from(bytes)
-            const uploadDir = path.join(process.cwd(), 'public', 'uploads')
-            await mkdir(uploadDir, { recursive: true })
-            const filename = `${Date.now()}-${imageFile.name.replace(/\s/g, '_')}`
-            await writeFile(path.join(uploadDir, filename), buffer)
-            imageUrl = `/uploads/${filename}`
+            imageUrl = await saveUpload(imageFile)
         }
 
         const faq = await prisma.fAQ.update({
@@ -90,10 +77,7 @@ export async function DELETE(
 
         // Delete associated image
         if (existingFaq.imageUrl) {
-            try {
-                const filePath = path.join(process.cwd(), 'public', existingFaq.imageUrl)
-                await unlink(filePath)
-            } catch { }
+            await removeUpload(existingFaq.imageUrl)
         }
 
         await prisma.fAQ.delete({ where: { id: faqId } })
