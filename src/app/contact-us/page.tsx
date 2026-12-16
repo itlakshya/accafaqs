@@ -1,6 +1,10 @@
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+// Set to true to show the Contact Us page again
+const SHOW_CONTACT_PAGE = false
 
 export const metadata: Metadata = {
     title: 'Contact Us - Lakshya ACCA FAQs',
@@ -8,6 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default function ContactUsPage() {
+    if (!SHOW_CONTACT_PAGE) notFound()
     return (
         <>
             <Navbar />
