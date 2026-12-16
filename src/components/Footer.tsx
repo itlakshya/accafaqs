@@ -4,8 +4,8 @@ export default function Footer() {
             <p>© 2025 ACCA FAQs. All rights reserved.</p>
             <p>
                 <a href="#privacy">Privacy Policy</a> |{' '}
-                <a href="#terms">Terms of Service</a> |{' '}
-                <a href="/contact-us">Contact Us</a>
+                <a href="#terms">Terms of Service</a>
+                {/* Contact Us link hidden for now: <a href="/contact-us">Contact Us</a> */}
             </p>
             <div className="social-icons">
                 <a

@@ -64,11 +64,13 @@ export default function Navbar() {
                             All FAQs
                         </Link>
                     </li>
+                    {/* Contact Us link hidden for now (page kept in code)
                     <li>
                         <Link href="/contact-us" onClick={() => setNavOpen(false)}>
                             📞 Contact Us
                         </Link>
                     </li>
+                    */}
                 </ul>
 
                 <button
